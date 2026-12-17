@@ -4,25 +4,28 @@
 
 检查：
   1. SKILL.md 有完整 frontmatter（name / description / whenToUse）
-  2. 必备章节都在
-  3. Live2D 方法论来源有标注
-  4. README 存在且链接 SKILL.md
-  5. 没有混入个人路径 / 身份信息
+  2. 路由层必备章节都在
+  3. 三篇参考文档齐全（Live2D 规则 / PS 自动化坑 / 验收与内容）
+  4. Live2D 方法论来源有标注
+  5. README 存在且链接 SKILL.md
+  6. 没有混入个人路径 / 身份信息
 """
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-REQUIRED_SECTIONS = [
+REQ_SKILL_SECTIONS = [
     "## 一、开工前先判路线",
-    "## 二、分图的 6 条硬原则",
-    "## 三、交付要出两套 PSD",
-    "## 四、Live2D 官方 12 条 PSD 红线",
-    "## 五、Photoshop 自动化实测坑",
-    "## 六、怎么判断一份 PSD 是",
-    "## 七、验收清单",
-    "## 八、内容硬伤",
-    "## 九、明确做不到的事",
+    "## 二、六条硬原则",
+    "## 三、交付两套 PSD",
+    "## 四、Photoshop 自动化最致命的 3 个坑",
+    "## 五、真假分层判定",
+    "## 七、验收",
+]
+REQ_REFS = [
+    "live2d-psd-rules.md",
+    "ps-automation-pitfalls.md",
+    "qa-and-content.md",
 ]
 FORBIDDEN = ["时间轮回", "许志源", "湖南软件", "C:/Users/", "C:\\Users\\", "E:/ai", "F:/.dsh"]
 
@@ -70,15 +73,19 @@ def main():
 
     def t_sections():
         text = skill_text()
-        missing = [s for s in REQUIRED_SECTIONS if s not in text]
-        require(not missing, "缺章节: %s" % missing)
+        missing = [s for s in REQ_SKILL_SECTIONS if s not in text]
+        require(not missing, "缺路由章节: %s" % missing)
+
+    def t_refs():
+        missing = [r for r in REQ_REFS if not os.path.isfile(os.path.join(ROOT, "references", r))]
+        require(not missing, "缺 references: %s" % missing)
 
     def t_attribution():
         for name in ("SKILL.md", "README.md"):
             text = open(os.path.join(ROOT, name), encoding="utf-8").read()
             require("Live2D" in text, "%s 未标注 Live2D 方法论来源" % name)
-            require("live2d.com" in text or "Live2D Inc." in text,
-                    "%s 缺少 Live2D 官方来源链接" % name)
+        ref = open(os.path.join(ROOT, "references", "live2d-psd-rules.md"), encoding="utf-8").read()
+        require("live2d.com" in ref, "live2d-psd-rules.md 缺少 Live2D 官方来源链接")
 
     def t_readme():
         readme = os.path.join(ROOT, "README.md")
@@ -94,7 +101,8 @@ def main():
             require(not bad, "%s 含个人路径/身份信息: %s" % (name, bad))
 
     check("frontmatter 完整", t_frontmatter)
-    check("必备章节齐全", t_sections)
+    check("路由章节齐全", t_sections)
+    check("三篇参考文档齐全", t_refs)
     check("Live2D 方法论来源已标注", t_attribution)
     check("README 存在且链接 SKILL.md", t_readme)
     check("无个人路径 / 身份信息", t_no_personal)
