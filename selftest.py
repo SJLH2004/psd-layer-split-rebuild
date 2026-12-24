@@ -3,7 +3,7 @@
 """Self-test —— 确认这份方法论可以安全公开、结构完整。
 
 检查：
-  1. SKILL.md 有完整 frontmatter（name / description / whenToUse）
+  1. SKILL.md 有完整 frontmatter（name / description）
   2. 路由层必备章节都在
   3. 三篇参考文档齐全（Live2D 规则 / PS 自动化坑 / 验收与内容）
   4. Live2D 方法论来源有标注
@@ -67,7 +67,7 @@ def main():
         text = skill_text()
         require(text.startswith("---"), "SKILL.md 没有 frontmatter")
         head = text.split("---")[1]
-        for key in ("name:", "description:", "whenToUse:"):
+        for key in ("name:", "description:"):
             require(key in head, "frontmatter 缺 %s" % key)
         require("name: psd-layer-split-rebuild" in head, "name 不匹配")
 

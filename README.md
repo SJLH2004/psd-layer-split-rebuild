@@ -33,6 +33,7 @@ verified.
   `app.open()` steals the foreground, `textItem.contents` needs `\r`, transparent regions can't
   be inpainted, `cv2.imread` fails on non-ASCII paths, and more.
 - **How to tell a real PSD from a fake one**, and an acceptance checklist.
+- **Reusing an earlier full-split PSD across revision rounds** — search the old backups for the one where every element is already independent, back it up first, and if its artwork is stale keep the current master's layers and regroup rather than reverting the picture.
 
 No code, no bundled assets — pure method. The self-test checks structure, the Live2D
 attribution, and that no personal paths leak in.
