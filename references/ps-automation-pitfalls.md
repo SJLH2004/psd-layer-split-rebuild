@@ -91,3 +91,23 @@ d.resizeImage(UnitValue(targetW,"px"), UnitValue(targetH,"px"), 300, ResampleMet
 ```
 
 实测边缘能量比单步 Lanczos 高约 **30%**，这是源图信息量的真实上限。
+
+## 坑 11：整段文字（弧形 / 竖排 / 旋转 / 段落框）走 Photoshop 原生能力，别拆单字
+
+Photoshop 一个文字层就支持整段变形、转向、旋转、自动换行——拆成几十个单字层去"摆"弧线是假可编辑（改一字动几十层），验收必打回（PS 24.2 实测，2026-12-24）：
+
+```javascript
+var ti = l.textItem;
+ti.direction = Direction.VERTICAL;                    // 竖排（整段一个层；换行用 \r）
+ti.warpStyle = WarpStyle.ARC; ti.warpBend = 50;       // 16 种变形：arc/arclower/arcupper/arch/bulge/shelllower/
+ti.warpDirection = Direction.HORIZONTAL;              //   shellupper/flag/wave/fish/rise/fisheye/inflate/squeeze/twist
+ti.tracking = 100;                                    // 字距（-1000~10000）
+l.rotate(-15, AnchorPosition.MIDDLECENTER);           // 整段旋转（正=顺时针）；旋转后仍可编辑
+l.translate(dx, dy);                                  // 旋转层定位只能用 translate，别用 ti.position
+// 段落框（自动换行/换列）：ti.kind = TextType.PARAGRAPHTEXT; ti.position=[x,y]; ti.width=w; ti.height=h;
+```
+
+- **变形/旋转会改 bounds 外接框**：`arc bend=50` 让 40pt 6 字的 bounds 从 `101,267,338,305` 变 `76,218,361,301`；转 30° 变 `410,264,628,409`。带变形/旋转的层不要再按墨迹宽高反推字号，字号锁定后按 bounds 左上角平移对齐。
+- **`rotate()` 会改写 `ti.position` 语义**：同一坐标「先设 position 再 rotate」与「rotate 后设 position」落点差约 62px（实测）。正确顺序：rotate → 读 bounds → translate(dx, dy)；重放脚本把平移量单独存字段（rotate 之后 translate）。
+- **COM 独有坑**：pywin32 里 `ti.Kind = 2`（切段落框）会把 PS 24.2 卡死（须强杀进程）→ 用 `app.DoJavaScript` 走 ExtendScript；COM 设 `WarpStyle/WarpDirection` 必须用数字（`NONE=1, ARC=2 … TWIST=16`，赋 0 报 1226「应为枚举值」），ExtendScript 用枚举名（`Number(WarpStyle.ARC)` 是 NaN）。
+- **沿路径文字没有官方脚本 DOM**（TextItem 无路径属性）：脚本能做的是 Warp；真路径文字只能手工。竖排做弧形要把 `warpDirection` 设成 `VERTICAL`，否则会横向鼓出。

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.2.0 — 2026-12-24
+
+- **`references/ps-automation-pitfalls.md` 新增「坑 11：整段文字（弧形 / 竖排 / 旋转 / 段落框）走 Photoshop 原生能力，别拆单字」**：Warp 16 种样式 + `warpBend`/`warpDirection`、`tracking`、`lay.rotate(角度, MIDDLECENTER)` 后必须 `translate`（`rotate()` 改写 `ti.position` 语义，实测同坐标差约 62px）、段落框 `TextType.PARAGRAPHTEXT`（COM `ti.Kind=2` 卡死 PS 24.2，须走 ExtendScript）、COM 枚举数字表（`WarpStyle` NONE=1, ARC=2 … TWIST=16，0 报 1226）、沿路径文字无官方脚本 DOM；变形/旋转会改 bounds 外接框、带形态层禁按宽高反推字号。数据来自 PS 24.2 实测（与 psd-native-text-kit v1.4.0 同批探针）。
+- `SKILL.md` 第四节补一条「整段文字别拆单字」摘要并指向坑 11。
+
 ## v1.1.0 — 2026-12-24
 
 - **新增「多轮改版：先找旧版全元素独立 PSD」**：先检索旧备份确认全拆版 → 改前完整备份 → 若旧版画面过时以当前定稿为母版保独立层并重排分组（不直接套旧画面）→ 说明取舍。

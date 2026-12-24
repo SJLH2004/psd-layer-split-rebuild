@@ -46,6 +46,7 @@ description: 把扁平插画/海报拆成「每元素一层、文字可编辑」
 - `ArtLayer.bounds` **只读**，定位只能 `translate(dx,dy)`
 - `ArtLayer.bounds` 是**内容包围盒**，不是画布尺寸（全画幅透明层用它会炸页面）→ 用 `app.open()` 后的文档尺寸判断
 - `textItem.contents` 换行只能用 `\r`；`kind = LayerKind.TEXT` 必须在 `add()` 之后（否则 8177）
+- **整段文字别拆单字**：弧形（`warpStyle`/`warpBend`，16 种）、竖排（`direction = VERTICAL`）、旋转（`lay.rotate` 后 `translate` 定位，别用 `ti.position`）、段落框（`TextType.PARAGRAPHTEXT` + 宽高，COM 设 `Kind=2` 会卡死 PS）都是 Photoshop 原生能力，整段一个文字层；拆单字层 = 假可编辑。沿路径文字无官方脚本 DOM，只能手工。详见 `references/ps-automation-pitfalls.md` 坑 11
 
 ## 五、真假分层判定（一眼识破）
 
